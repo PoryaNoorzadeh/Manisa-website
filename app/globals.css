@@ -1,2 +1,23 @@
 @import "tailwindcss";
 :root{color-scheme:light}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;color:#171d32;background:white}button,a,input,textarea{touch-action:manipulation}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #4158eb;outline-offset:4px}button{min-height:44px}img,svg{max-width:100%}input,textarea{font-size:16px} @media(max-width:767px){header nav{width:100%;order:3;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;padding-bottom:8px}header{gap:12px}h1,h2{overflow-wrap:break-word} } @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Signature visual refresh */
+:root{--ink:#171d32;--accent:#4158eb;--paper:#f4f5f8;--line:#e2e5ed}
+body{font-family:Vazirmatn,Tahoma,sans-serif}
+.site-header{max-width:1440px;margin:auto;min-height:84px;border-color:var(--line)}
+.site-header nav button{position:relative;padding-inline:5px}
+.site-header nav button:hover{color:var(--accent)}
+.home-experience{max-width:1440px;margin:auto;padding-inline:clamp(16px,3.4vw,48px)}
+.signature-hero{border-radius:32px;min-height:540px;margin-top:24px;isolation:isolate}
+.signature-hero h1{font-size:clamp(36px,4.7vw,72px);line-height:1.35;letter-spacing:-.045em}
+.signature-hero>div:first-child{padding:clamp(28px,5vw,76px)}
+.signature-hero>div:nth-child(2){background-blend-mode:multiply;min-height:460px}
+.home-experience>section:not(.signature-hero){margin-block:24px;border-radius:32px}
+.home-experience>section h2{letter-spacing:-.035em;line-height:1.4}
+.home-experience #products{padding-inline:clamp(8px,2vw,32px)}
+.home-experience #products article,.store-card{border:1px solid var(--line);border-radius:28px;transition:transform .2s,box-shadow .2s;background:#f8f9fb}
+.home-experience #products article:hover,.store-card:hover{transform:translateY(-3px);box-shadow:0 20px 50px -30px #171d3255}
+.home-experience #experience{background:radial-gradient(ellipse at 18% 30%,#303b66,#171d32 65%)}
+.home-experience #ecosystem{background:linear-gradient(120deg,#eef1ff,#f7f8fc)}
+.site-footer{padding-inline:clamp(24px,6vw,96px);border-top:1px solid #ffffff20}
+@media(max-width:767px){.site-header{min-height:72px;padding:12px 16px}.site-header nav{gap:18px}.signature-hero{margin-top:12px;border-radius:24px;min-height:0}.signature-hero>div:nth-child(2){min-height:280px}.home-experience>section:not(.signature-hero){border-radius:24px;padding-block:40px;margin-block:16px}.home-experience>section h2{font-size:clamp(26px,7vw,36px)}.home-experience #products article{padding:20px}.home-experience #products article>div{height:190px}.site-footer{gap:12px}}
+@media(prefers-reduced-motion:reduce){.store-card,.home-experience #products article{transition:none}}
