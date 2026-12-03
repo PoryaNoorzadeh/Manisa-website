@@ -1,0 +1,2 @@
+# Design approval gate
+2026-12-03: Stakeholder rejected the current integrated design across all seven criteria: homepage composition, visual identity, typography, product imagery, storefront, mobile design, interaction and UX. Decision: fundamental redesign. No additional comments supplied. Preserve existing prototypes as historical references only. Do not treat them as approved implementation targets. Proposed next step: compare three distinct visual directions before expanding to all screens. Production design approval remains pending.
