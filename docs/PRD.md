@@ -1,0 +1,29 @@
+# Manisa Website — Product Requirements v0.1
+
+Status: Draft / M0
+
+## Goal
+A Persian-first, responsive smart-home brand website, commerce platform and controlled software release service. Support English and Arabic with RTL/LTR architecture. Initial product: Wi-Fi Matter touch wall switch; avoid unverified certification claims.
+
+## Public experience
+Home, products, product detail, cart, checkout, contact, about, blog and article detail. Mobile OTP login; account, addresses and order history. Guest browsing and cart; authenticate at checkout. Prices and stock validated server-side; payment verified server-side with idempotent callbacks. Admin can manage products, prices, stock, orders, articles and news.
+
+## Roles
+Customer, admin, super admin. Super admin manages admin lifecycle and permissions. Release publishing requires explicit permission. Audit administrative actions. Strong MFA for privileged accounts.
+
+## Release service
+Private administration, separate device/app delivery API. Draft, validation, publish, pause, revoke; hardware compatibility, version, checksum, signature, release notes, staged rollout. Matter OTA Provider/Requestor integration must be validated against device implementation. Android updates require matching signing identity. No credentials or signing keys in Git.
+
+## Acceptance criteria
+- Responsive RTL/LTR pages and keyboard-accessible controls.
+- OTP expiration, throttling and replay prevention.
+- Customers cannot access other customers' orders or admin routes.
+- Server validates price, inventory and payment before fulfillment.
+- Super admin can grant/revoke admin permissions with audit trail.
+- Unauthorized users cannot publish releases; devices reject incompatible or invalidly signed firmware.
+
+## Open decisions
+Actual app design tokens, domain, SMS/payment providers, shipping policy, product assets, OTA transport and signing infrastructure. No production integration claimed.
+
+## Milestones
+M0 requirements; M1 benchmark; M2 IA/wireframes; M3 design tokens; M4 Figma; M5 backend; M6 storefront/blog; M7 commerce/auth; M8 admin; M9 releases; M10 QA; M11 deployment.
