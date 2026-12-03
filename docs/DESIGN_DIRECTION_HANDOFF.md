@@ -1,0 +1,7 @@
+# Art direction handoff
+2026-12-03
+Direction selection closed: stakeholder selected mix, then refine, then agreed to move forward. This is not final screen approval.
+Baseline: design/ManisaHybridSignature.tsx, commit ca8052f; MagicPath component 479322894611136512 revision 479324118894919680. Desktop hero preview verified including original ribbon mark and native Persian wordmark. Keep earlier prototypes.
+Direction: architectural warmth, technological dark sections, simple light commerce. App palette ink #171D32, primary #4158EB, canvas #F4F5F8, white; Vazirmatn target. Persian RTL first; EN/AR planned.
+Open quality items: self-host brand asset rather than external GitHub URL; verify font loading, real product imagery, mobile rendering, accessibility and interactions. Current switch and app previews are conceptual, not real hardware controls.
+Next phase: complete public site navigation and responsive homepage, catalog, product detail, cart, OTP login, checkout, confirmation, blog/article, about/contact, account/orders; then admin products/prices/orders/content, super-admin roles, and release portal. Review desktop and mobile before implementation approval. No real payment, OTP, backend or release delivery is implemented by this prototype.
