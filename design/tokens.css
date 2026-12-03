@@ -1,14 +1,14 @@
 :root {
-  /* Verified Flutter main seed: apps/mobile/lib/src/app.dart */
-  --brand-primary: #324A3D;
-  /* Proposed web extensions */
-  --brand-deep: #203329;
-  --brand-secondary: #829589;
-  --brand-soft: #E5EBE5;
-  --background: #F7F8F5;
+  /* Current app screenshot, sampled JPEG colors; source tokens not yet verified */
+  --brand-primary: #181C2F;
+  --brand-deep: #101426;
+  --brand-secondary: #4355C5;
+  --brand-soft: #EAEEFF;
+  --background: #F4F6FA;
   --surface: #FFFFFF;
-  --text: #19221D;
-  --text-muted: #68736C;
-  --border: #D5DDD6;
-  --radius: 16px;
+  --text: #181C2F;
+  --text-muted: #707585;
+  --border: #DFE3EB;
+  --logo-accent: #12B9C4;
+  --radius: 24px;
 }
