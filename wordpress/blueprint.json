@@ -1,0 +1,51 @@
+{
+  "landingPage": "/",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  },
+  "steps": [
+    {
+      "step": "login"
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "wordpress.org/themes",
+        "slug": "blocksy"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "مانیسا",
+        "blogdescription": "خانه، هوشمندتر از همیشه",
+        "blog_public": "0"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $id=wp_insert_post(['post_type'=>'page','post_status'=>'publish','post_title'=>'خانه','post_content'=>'<!-- wp:heading --><h2 class=\"wp-block-heading\">خانه، هوشمندتر از همیشه.</h2><!-- /wp:heading --><!-- wp:paragraph --><p>کلید هوشمند مانیسا با Wi-Fi و Matter</p><!-- /wp:paragraph --><!-- wp:shortcode -->[products columns=\"2\"]<!-- /wp:shortcode -->']); update_option('show_on_front','page'); update_option('page_on_front',$id); foreach(['مشکی','سفید'] as $color){$p=new WC_Product_Simple();$p->set_name('کلید لمسی مانیسا '.$color);$p->set_regular_price('24000000');$p->set_status('publish');$p->save();} update_option('woocommerce_currency','IRR');"
+    },
+    {
+      "step": "setSiteLanguage",
+      "language": "fa_IR"
+    }
+  ]
+}
