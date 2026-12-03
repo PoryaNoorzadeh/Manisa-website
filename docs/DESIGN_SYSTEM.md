@@ -1,7 +1,7 @@
-# Manisa web design system v0.2
+# Manisa web design system v0.3
 
-The user supplied a screenshot of the current Persian mobile home screen. It supersedes the older green seed in the app main branch for website design. Sampled JPEG colors: background #F4F6FA, surface #FFFFFF, dark #181C2F, selected surface #EAEEFF. Proposed approximate accent #4355C5, muted #707585, logo turquoise #12B9C4. Exact source tokens and vector logo remain unverified. Do not treat screenshot as a public asset or commit it.
+Source: Manisa-app branch feature/m13-manisa-home-design, apps/mobile/lib/src/design/manisa_theme.dart and manisa_brand.dart. Exact theme values in design/tokens.css supersede screenshot estimates. Font Vazirmatn; brand wordmark weight 700; headings 800. Cards radius 22px, controls 16px.
 
-Visual direction: navy typography and primary actions, indigo interactive accents, turquoise reserved for brand mark and selective highlights. White rounded cards, generous spacing, Persian-first RTL, accessible focus and contrast. Use original product imagery when available. Desktop and mobile layouts share tokens. Existing wireframe imports tokens.css and inherits the revised palette.
+Approved ribbon asset: apps/mobile/assets/brand/manisa-brand-source.png. Flutter crops source rectangle x191 y184 width1074 height448 and renders with native Persian or English wordmark. Reuse original ribbon rather than redraw. Binary asset not yet copied into website repo. Verify original asset before export; do not use misspelled raster wordmark. No screenshot committed.
 
-Next: product listing/detail, cart, OTP, checkout, account, admin and release screens. Figma and browser QA pending.
+RTL-first, responsive, accessible. Figma and browser QA pending.
