@@ -1,14 +1,20 @@
 :root {
-  /* Current app screenshot, sampled JPEG colors; source tokens not yet verified */
-  --brand-primary: #181C2F;
-  --brand-deep: #101426;
-  --brand-secondary: #4355C5;
-  --brand-soft: #EAEEFF;
-  --background: #F4F6FA;
+  /* Manisa-app feature/m13-manisa-home-design: manisa_theme.dart */
+  --brand-primary: #171D32;
+  --brand-deep: #171D32;
+  --brand-secondary: #4158EB;
+  --brand-pressed: #3447CE;
+  --brand-soft: #E9EDFF;
+  --background: #F4F5F8;
   --surface: #FFFFFF;
-  --text: #181C2F;
-  --text-muted: #707585;
-  --border: #DFE3EB;
-  --logo-accent: #12B9C4;
-  --radius: 24px;
+  --text: #171D32;
+  --text-muted: #70788C;
+  --border: #E2E5ED;
+  --warning: #A45C20;
+  --warning-surface: #FFF1E5;
+  --danger: #BA1A1A;
+  --danger-surface: #FFDAD6;
+  --radius: 22px;
+  --control-radius: 16px;
+  --font-family: Vazirmatn, 'Noto Sans Arabic', sans-serif;
 }
