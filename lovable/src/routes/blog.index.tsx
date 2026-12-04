@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Page, PageHero } from "@/components/site/Layout";
-import { posts } from "@/lib/data";
+import { getPublicPosts } from "@/lib/public-content";
 
 export const Route = createFileRoute("/blog/")({
+  loader: () => getPublicPosts(),
   head: () => ({
     meta: [
       { title: "بلاگ و اخبار | مانیسا" },
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/blog/")({
 });
 
 function Blog() {
+  const posts = Route.useLoaderData();
   const [first, ...rest] = posts;
   return (
     <Page>

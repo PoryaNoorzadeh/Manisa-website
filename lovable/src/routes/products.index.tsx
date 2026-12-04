@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { Page, PageHero } from "@/components/site/Layout";
 import { ProductCard } from "@/components/site/ProductCard";
-import { categories, filterProducts } from "@/lib/catalog";
+import { filterProducts } from "@/lib/catalog";
+import { getPublicProducts } from "@/lib/public-content";
 
 type CatalogSearch = { q?: string; category?: string };
 
@@ -13,9 +14,10 @@ export const Route = createFileRoute("/products/")({
       typeof rawQuery === "string" || typeof rawQuery === "number"
         ? String(rawQuery).slice(0, 100)
         : "";
-    const category = categories.find((value) => value === search["category"]);
+    const category = typeof search["category"] === "string" ? search["category"].slice(0, 90) : "";
     return { ...(q && { q }), ...(category && { category }) };
   },
+  loader: () => getPublicProducts(),
   head: () => ({
     meta: [
       { title: "محصولات | مانیسا" },
@@ -28,7 +30,9 @@ export const Route = createFileRoute("/products/")({
 function Products() {
   const { q = "", category } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const list = filterProducts(q, category);
+  const products = Route.useLoaderData();
+  const categories = [...new Set(products.map((product) => product.category))];
+  const list = filterProducts(products, q, category);
 
   return (
     <Page>

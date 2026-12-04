@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { Page } from "@/components/site/Layout";
-import { products } from "@/lib/data";
+import { getPublicProducts } from "@/lib/public-content";
 
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => {
-    const product = products.find((entry) => entry.slug === params.slug);
+  loader: async ({ params }) => {
+    const product = (await getPublicProducts()).find((entry) => entry.slug === params.slug);
     if (!product) throw notFound();
     return product;
   },

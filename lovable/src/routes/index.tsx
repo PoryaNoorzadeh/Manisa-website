@@ -13,9 +13,19 @@ import {
 import { Page } from "@/components/site/Layout";
 import { LightingDemo } from "@/components/site/LightingDemo";
 import { ProductCard } from "@/components/site/ProductCard";
-import { images, products, posts } from "@/lib/data";
+import { images } from "@/lib/data";
+import { getPublicPosts, getPublicProducts } from "@/lib/public-content";
 
 export const Route = createFileRoute("/")({
+  loader: async () => {
+    const [products, posts] = await Promise.all([getPublicProducts(), getPublicPosts()]);
+    return {
+      products: products.slice(0, 4),
+      posts: posts.slice(0, 4),
+      matter: posts.some((post) => post.slug === "matter"),
+      appGuide: posts.some((post) => post.slug === "manisa-app-update"),
+    };
+  },
   head: () => ({
     meta: [
       { title: "مانیسا | خانه‌ای که شما را می‌شناسد" },
@@ -49,6 +59,7 @@ const features = [
 ];
 
 function Index() {
+  const { products, posts, matter, appGuide } = Route.useLoaderData();
   return (
     <Page>
       {/* hero */}
@@ -127,13 +138,15 @@ function Index() {
               اتاق‌ها را بسازید، وسیله‌ها را اضافه کنید و برای هر لحظه از روز سناریو داشته باشید.
               ساده، سریع و کاملاً فارسی.
             </p>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "manisa-app-update" }}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold text-teal"
-            >
-              آشنایی با اپلیکیشن <ArrowLeft className="size-4" />
-            </Link>
+            {appGuide && (
+              <Link
+                to="/blog/$slug"
+                params={{ slug: "manisa-app-update" }}
+                className="mt-6 inline-flex min-h-11 items-center gap-2 font-bold text-teal"
+              >
+                آشنایی با اپلیکیشن <ArrowLeft className="size-4" />
+              </Link>
+            )}
           </div>
           <img
             src={images.app}
@@ -153,13 +166,15 @@ function Index() {
           <div className="flex-1 rounded-[2.5rem] bg-card p-8">
             <Fingerprint className="size-8 text-accent" />
             <h3 className="mt-4 text-2xl font-black">سازگاری تجهیزات</h3>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: "matter" }}
-              className="mt-2 inline-flex items-center gap-2 font-bold text-accent"
-            >
-              Matter چیست؟ <ArrowLeft className="size-4" />
-            </Link>
+            {matter && (
+              <Link
+                to="/blog/$slug"
+                params={{ slug: "matter" }}
+                className="mt-2 inline-flex items-center gap-2 font-bold text-accent"
+              >
+                Matter چیست؟ <ArrowLeft className="size-4" />
+              </Link>
+            )}
           </div>
         </div>
       </section>

@@ -4,7 +4,7 @@ Persian-first smart-home website for Manisa. The Lovable-based TanStack Start ap
 
 ## Run the website
 
-Use Node.js 22.12 or later and npm.
+Use Node.js 22.18 or later and npm.
 
 ```sh
 cd lovable
@@ -12,10 +12,8 @@ npm ci
 npm run dev
 ```
 
-`npm run typecheck` and `npm test` verify the app. Use `npm run build` and `npm start` to run the production build.
+Run `npm run typecheck`, `npm test`, and `npm run build` to verify the app. Use `npm start` to run the production build.
 
-The public app includes the product catalog, blog, about and contact pages, and a lighting demo. Set `VITE_MANISA_CONTACT_EMAIL` before starting Vite or building to enable email drafts on the contact page. This setting is public and should contain the official contact address.
+The public app includes the product catalog, blog, about and demo contact pages, and a lighting demo. The [operator guide](docs/ADMIN_AND_RELEASES.md) covers the protected administration panel, persistent storage, submitting signed releases, and the pilot update API. Online checkout is deferred.
 
-During local development, visit `/admin` for the management demo for catalog, content, roles and release drafts. The demo uses sample data in browser memory. The production server returns 404 for those routes. The public catalog has no purchase flow.
-
-The earlier Next.js and WordPress prototypes are kept in the repository. The existing GitHub Pages workflow still builds the Next.js prototype. See the [product requirements](docs/PRD.md) and [access control goals](docs/ACCESS_CONTROL.md) for the longer-term scope.
+The earlier Next.js and WordPress prototypes are kept in the repository. The existing GitHub Pages workflow builds only the Next.js prototype. See the [product roadmap](docs/PRD.md) and [access control goals](docs/ACCESS_CONTROL.md) for the broader scope.

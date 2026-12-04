@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Page } from "@/components/site/Layout";
-import { posts } from "@/lib/data";
+import { getPublicPosts } from "@/lib/public-content";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
-    const p = posts.find((x) => x.slug === params.slug);
+  loader: async ({ params }) => {
+    const p = (await getPublicPosts()).find((x) => x.slug === params.slug);
     if (!p) throw notFound();
     return p;
   },

@@ -18,10 +18,14 @@ import { Route as AdminPostsRouteImport } from './routes/admin.posts'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminReleasesRouteImport } from './routes/admin.releases'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as ApiUpdatesCheckRouteImport } from './routes/api.updates.check'
+import { Route as ApiAdminArtifactsIdRouteImport } from './routes/api.admin.artifacts.$id'
+import { Route as ApiUpdatesArtifactsIdRouteImport } from './routes/api.updates.artifacts.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -68,6 +72,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin_/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -88,6 +97,21 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUpdatesCheckRoute = ApiUpdatesCheckRouteImport.update({
+  id: '/api/updates/check',
+  path: '/api/updates/check',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminArtifactsIdRoute = ApiAdminArtifactsIdRouteImport.update({
+  id: '/api/admin/artifacts/$id',
+  path: '/api/admin/artifacts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUpdatesArtifactsIdRoute = ApiUpdatesArtifactsIdRouteImport.update({
+  id: '/api/updates/artifacts/$id',
+  path: '/api/updates/artifacts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -98,11 +122,15 @@ export interface FileRoutesByFullPath {
   '/admin/products': typeof AdminProductsRoute
   '/admin/releases': typeof AdminReleasesRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/products/': typeof ProductsIndexRoute
+  '/api/updates/check': typeof ApiUpdatesCheckRoute
+  '/api/admin/artifacts/$id': typeof ApiAdminArtifactsIdRoute
+  '/api/updates/artifacts/$id': typeof ApiUpdatesArtifactsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -112,11 +140,15 @@ export interface FileRoutesByTo {
   '/admin/products': typeof AdminProductsRoute
   '/admin/releases': typeof AdminReleasesRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/products': typeof ProductsIndexRoute
+  '/api/updates/check': typeof ApiUpdatesCheckRoute
+  '/api/admin/artifacts/$id': typeof ApiAdminArtifactsIdRoute
+  '/api/updates/artifacts/$id': typeof ApiUpdatesArtifactsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -128,11 +160,15 @@ export interface FileRoutesById {
   '/admin/products': typeof AdminProductsRoute
   '/admin/releases': typeof AdminReleasesRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin_/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/products/': typeof ProductsIndexRoute
+  '/api/updates/check': typeof ApiUpdatesCheckRoute
+  '/api/admin/artifacts/$id': typeof ApiAdminArtifactsIdRoute
+  '/api/updates/artifacts/$id': typeof ApiUpdatesArtifactsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -145,11 +181,15 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/releases'
     | '/admin/users'
+    | '/admin/login'
     | '/blog/$slug'
     | '/products/$slug'
     | '/admin/'
     | '/blog/'
     | '/products/'
+    | '/api/updates/check'
+    | '/api/admin/artifacts/$id'
+    | '/api/updates/artifacts/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -159,11 +199,15 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/releases'
     | '/admin/users'
+    | '/admin/login'
     | '/blog/$slug'
     | '/products/$slug'
     | '/admin'
     | '/blog'
     | '/products'
+    | '/api/updates/check'
+    | '/api/admin/artifacts/$id'
+    | '/api/updates/artifacts/$id'
   id:
     | '__root__'
     | '/'
@@ -174,11 +218,15 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/releases'
     | '/admin/users'
+    | '/admin_/login'
     | '/blog/$slug'
     | '/products/$slug'
     | '/admin/'
     | '/blog/'
     | '/products/'
+    | '/api/updates/check'
+    | '/api/admin/artifacts/$id'
+    | '/api/updates/artifacts/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -186,10 +234,14 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   ContactRoute: typeof ContactRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   BlogSlugRoute: typeof BlogSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
+  ApiUpdatesCheckRoute: typeof ApiUpdatesCheckRoute
+  ApiAdminArtifactsIdRoute: typeof ApiAdminArtifactsIdRoute
+  ApiUpdatesArtifactsIdRoute: typeof ApiUpdatesArtifactsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -257,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin_/login': {
+      id: '/admin_/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
@@ -285,6 +344,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/updates/check': {
+      id: '/api/updates/check'
+      path: '/api/updates/check'
+      fullPath: '/api/updates/check'
+      preLoaderRoute: typeof ApiUpdatesCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/artifacts/$id': {
+      id: '/api/admin/artifacts/$id'
+      path: '/api/admin/artifacts/$id'
+      fullPath: '/api/admin/artifacts/$id'
+      preLoaderRoute: typeof ApiAdminArtifactsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/updates/artifacts/$id': {
+      id: '/api/updates/artifacts/$id'
+      path: '/api/updates/artifacts/$id'
+      fullPath: '/api/updates/artifacts/$id'
+      preLoaderRoute: typeof ApiUpdatesArtifactsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -311,10 +391,14 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   ContactRoute: ContactRoute,
+  AdminLoginRoute: AdminLoginRoute,
   BlogSlugRoute: BlogSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
+  ApiUpdatesCheckRoute: ApiUpdatesCheckRoute,
+  ApiAdminArtifactsIdRoute: ApiAdminArtifactsIdRoute,
+  ApiUpdatesArtifactsIdRoute: ApiUpdatesArtifactsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
