@@ -8,6 +8,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/vazirmatn";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -64,7 +65,7 @@
   --color-chart-5: var(--chart-5);
   --color-teal: var(--teal);
   --color-teal-deep: var(--teal-deep);
-  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Vazirmatn Variable", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -112,7 +113,11 @@
   --sidebar-border: oklch(0.32 0.04 268);
   --sidebar-ring: oklch(0.72 0.13 200);
   --gradient-brand: linear-gradient(120deg, var(--teal) 0%, var(--teal-deep) 100%);
-  --gradient-night: radial-gradient(ellipse at 20% 0%, oklch(0.35 0.12 272) 0%, oklch(0.18 0.04 268) 55%);
+  --gradient-night: radial-gradient(
+    ellipse at 20% 0%,
+    oklch(0.35 0.12 272) 0%,
+    oklch(0.18 0.04 268) 55%
+  );
   --shadow-soft: 0 20px 50px -24px color-mix(in oklab, var(--primary) 30%, transparent);
   --shadow-glow: 0 0 60px -10px color-mix(in oklab, var(--teal) 60%, transparent);
 }
@@ -128,12 +133,42 @@
   }
 }
 
-@utility bg-brand { background-image: var(--gradient-brand); }
-@utility bg-night { background-image: var(--gradient-night); }
-@utility text-brand { background-image: var(--gradient-brand); background-clip: text; color: transparent; }
-@utility shadow-soft { box-shadow: var(--shadow-soft); }
-@utility shadow-glow { box-shadow: var(--shadow-glow); }
-body { font-family: var(--font-sans); }
+@utility bg-brand {
+  background-image: var(--gradient-brand);
+}
+@utility bg-night {
+  background-image: var(--gradient-night);
+}
+@utility text-brand {
+  background-image: var(--gradient-brand);
+  background-clip: text;
+  color: transparent;
+}
+@utility shadow-soft {
+  box-shadow: var(--shadow-soft);
+}
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+body {
+  font-family: var(--font-sans);
+}
 
-* { letter-spacing: 0; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }
+* {
+  letter-spacing: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}

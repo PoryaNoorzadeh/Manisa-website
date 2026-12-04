@@ -1,40 +1,69 @@
-import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Check, ShieldCheck, Truck, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowRight, Check } from "lucide-react";
 import { Page } from "@/components/site/Layout";
-import { products, toman, fa } from "@/lib/data";
-import { useStore } from "@/lib/store";
+import { products } from "@/lib/data";
 
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => { const p = products.find((x) => x.slug === params.slug); if (!p) throw notFound(); return p; },
-  head: ({ loaderData }) => ({ meta: [{ title: `${loaderData?.name ?? "محصول"} | مانیسا` }, { name: "description", content: loaderData?.short ?? "" }, { property: "og:title", content: loaderData?.name ?? "مانیسا" }, { property: "og:description", content: loaderData?.short ?? "" }, { property: "og:type", content: "product" }, { name: "twitter:card", content: "summary" }] }),
+  loader: ({ params }) => {
+    const product = products.find((entry) => entry.slug === params.slug);
+    if (!product) throw notFound();
+    return product;
+  },
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: `${loaderData?.name ?? "محصول"} | مانیسا` },
+      { name: "description", content: loaderData?.short ?? "" },
+      { property: "og:type", content: "product" },
+    ],
+  }),
   component: Detail,
-  notFoundComponent: () => <Page><div className="py-40 text-center text-2xl font-bold">محصول پیدا نشد</div></Page>,
-  errorComponent: () => <Page><div className="py-40 text-center">خطایی رخ داد</div></Page>,
 });
 
 function Detail() {
-  const p = Route.useLoaderData();
-  const { add } = useStore();
+  const product = Route.useLoaderData();
+
   return (
     <Page>
-      <section className="mx-auto grid max-w-7xl gap-10 px-6 pt-12 md:grid-cols-2">
-        <div className="overflow-hidden rounded-[2.5rem] bg-card p-4"><img src={p.image} alt={p.name} className="aspect-square w-full rounded-[2rem] object-cover" /></div>
-        <div className="py-4">
-          <Link to="/products" className="text-sm font-bold text-accent">{p.category}</Link>
-          <h1 className="mt-3 text-4xl font-black md:text-5xl">{p.name}</h1>
-          <p className="mt-5 text-lg leading-9 text-muted-foreground">{p.description}</p>
-          <ul className="mt-6 grid grid-cols-2 gap-3">{p.features.map((f) => <li key={f} className="flex items-center gap-2 rounded-2xl bg-card p-3 font-medium"><Check className="size-4 text-accent" />{f}</li>)}</ul>
-          <div className="mt-8 rounded-[2rem] bg-card p-6">
-            <div className="flex items-end justify-between">
-              <div>{p.compareAt && <div className="text-muted-foreground line-through">{toman(p.compareAt)}</div>}<div className="text-3xl font-black">{toman(p.price)}</div></div>
-              <span className="text-sm text-muted-foreground">موجودی: {fa(p.stock)} عدد</span>
-            </div>
-            <Button variant="presentation" onClick={() => { add(p.slug); toast.success("به سبد خرید اضافه شد"); }} className="mt-6 h-14 w-full rounded-2xl bg-primary font-bold text-primary-foreground transition hover:bg-accent">افزودن به سبد خرید</Button>
-          </div>
-          <div className="mt-6 grid grid-cols-3 gap-3 text-center text-sm text-muted-foreground">
-            {[[Truck, "ارسال سریع"], [ShieldCheck, "۲ سال گارانتی"], [RefreshCw, "آپدیت رایگان"]].map(([I, t]) => { const Icon = I as typeof Truck; return <div key={t as string} className="flex flex-col items-center gap-2"><Icon className="size-6 text-accent" />{t as string}</div>; })}
+      <section className="mx-auto max-w-7xl px-6 pt-12">
+        <Link
+          to="/products"
+          search={{ category: product.category }}
+          className="inline-flex items-center gap-2 text-sm font-bold text-accent"
+        >
+          <ArrowRight className="size-4" /> {product.category}
+        </Link>
+        <div className="mt-6 grid gap-8 md:grid-cols-2">
+          <figure className="self-start overflow-hidden rounded-[2.5rem] bg-card p-4">
+            <img
+              src={product.image}
+              alt={`تصویر مفهومی ${product.name}`}
+              className="aspect-square w-full rounded-[2rem] object-cover"
+            />
+            <figcaption className="px-3 pt-3 text-sm text-muted-foreground">
+              تصویر مفهومی محصول
+            </figcaption>
+          </figure>
+          <div className="py-4">
+            <h1 className="text-4xl font-black md:text-5xl">{product.name}</h1>
+            <p className="mt-5 text-lg leading-9 text-muted-foreground">{product.description}</p>
+            <h2 className="mt-8 text-xl font-black">ویژگی‌های طراحی</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {product.features.map((feature) => (
+                <li
+                  key={feature}
+                  className="flex items-center gap-2 rounded-2xl bg-card p-3 font-medium"
+                >
+                  <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> {feature}
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/contact"
+              search={{ product: product.slug }}
+              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-2xl bg-primary px-6 font-bold text-primary-foreground transition hover:bg-accent"
+            >
+              مشاوره دربارهٔ این محصول
+            </Link>
           </div>
         </div>
       </section>
