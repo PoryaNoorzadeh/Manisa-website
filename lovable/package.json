@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "operator": "node --experimental-strip-types scripts/manisa-admin.ts",
-    "sign:release": "node --experimental-strip-types scripts/sign-release.ts"
+    "sign:release": "node --experimental-strip-types scripts/sign-release.ts",
+    "matter:pilot": "node --experimental-strip-types scripts/matter-pilot.ts"
   },
   "dependencies": {
     "@fontsource-variable/vazirmatn": "^5.3.0",

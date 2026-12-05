@@ -45,4 +45,4 @@ Clients send `Authorization: Bearer TOKEN` to `GET /api/updates/check?build=INST
 
 `schema` (1), `kind`, `target`, `variant`, `version`, `build`, `notes`, `sha256`, `size`, `keyId`.
 
-The pilot API is a generic signed delivery interface. The Manisa app repository does not yet specify its production update protocol, and firmware Matter OTA integration requires hardware validation. Before enabling production delivery, agree on the real device IDs and build conventions, verify the client trust key and package identities, and test installation and recovery on supported hardware and Android builds.
+The [M9 pilot guide](M9_OTA_PILOT.md) connects this API to the Android update client and a supervised Matter OTA Provider. Production delivery requires the real device IDs and build conventions, operator signing credentials, and installation and recovery tests on supported hardware and Android builds.

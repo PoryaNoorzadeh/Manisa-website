@@ -33,5 +33,5 @@ M0 requirements; M1 benchmark; M2 IA/wireframes; M3 design tokens; M4 Figma; M5 
 - M6: Persian public site and catalog are available in the Lovable-based app, with demo contact.
 - M7: Checkout, payment integration and customer sign-in are deferred. Staff sign-in uses a separate password and TOTP flow.
 - M8: Server-side administration, granular roles, editable catalog and articles, and audit history are implemented.
-- M9: Signed release administration and a scoped pilot delivery API are implemented. Production Matter OTA and Android rollout depend on the app/device contracts, signing credentials and real-device validation.
+- M9: Signed release administration, the scoped delivery API and the supervised Matter Provider pilot are implemented. The Android app has a signed-update pilot on its integration branch. Production rollout requires operator signing credentials, device identity and hardware validation. See the [M9 pilot guide](M9_OTA_PILOT.md).
 - M10/M11: Automated site and release-service checks are available. Production domain, durable hosting, and integration rollout are deployment work. See the [operator guide](ADMIN_AND_RELEASES.md).
