@@ -38,7 +38,14 @@ jobs:
               exit "$result"
             fi
             echo "Certificate mismatch on configured endpoint; testing the hosting provider's known server hostname."
-            verify_ftps serverha10.ir
+            if verify_ftps serverha10.ir; then
+              echo "Provider endpoint authenticated."
+            else
+              result=$?
+              echo "Public certificate identity for provider endpoint (no credentials):"
+              timeout 15 openssl s_client -starttls ftp -connect serverha10.ir:21 -servername serverha10.ir </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName || true
+              exit "$result"
+            fi
             echo "Provider hostname verified: serverha10.ir"
           fi
           echo "FTPS login, TLS certificate validation and directory listing succeeded. No files were changed."
