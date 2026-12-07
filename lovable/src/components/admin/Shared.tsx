@@ -9,6 +9,7 @@ export const adminSections = [
   { to: "/admin/products", label: "محصولات", allowed: (admin) => can(admin, "catalog.write") },
   { to: "/admin/posts", label: "محتوا و اخبار", allowed: (admin) => can(admin, "content.publish") },
   { to: "/admin/users", label: "مدیران و رویدادها", allowed: (admin) => admin.superAdmin },
+  { to: "/admin/email", label: "ایمیل سازمانی", allowed: (admin) => admin.superAdmin },
   {
     to: "/admin/releases",
     label: "انتشار نسخه‌ها",

@@ -48,9 +48,10 @@ export function openDatabase(filename: string) {
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;");
   transaction(db, () => {
     const version = one<{ user_version: number }>(db, "PRAGMA user_version")?.user_version;
-    if (version === 1) return;
-    if (version !== 0) throw new Error("Unsupported Manisa database version.");
-    db.exec(`
+    if (version === 2) return;
+    if (version !== 0 && version !== 1) throw new Error("Unsupported Manisa database version.");
+    if (version === 0) {
+      db.exec(`
       CREATE TABLE admins (
         id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE,
         super INTEGER NOT NULL CHECK (super IN (0, 1)), permissions TEXT NOT NULL,
@@ -98,21 +99,28 @@ export function openDatabase(filename: string) {
         target TEXT NOT NULL, variant TEXT NOT NULL, label TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1
       ) STRICT;
     `);
-    const productInsert = db.prepare(
-      "INSERT INTO catalog(slug,payload,visible,position) VALUES (?,?,1,?)",
-    );
-    products.forEach((product, index) => {
-      productInsert.run(
-        product.slug,
-        JSON.stringify({ ...product, priceToman: null, stock: 0 }),
-        index,
+      const productInsert = db.prepare(
+        "INSERT INTO catalog(slug,payload,visible,position) VALUES (?,?,1,?)",
       );
-    });
-    const postInsert = db.prepare(
-      "INSERT INTO articles(slug,payload,visible,position) VALUES (?,?,1,?)",
-    );
-    posts.forEach((post, index) => postInsert.run(post.slug, JSON.stringify(post), index));
-    db.exec("PRAGMA user_version=1");
+      products.forEach((product, index) => {
+        productInsert.run(
+          product.slug,
+          JSON.stringify({ ...product, priceToman: null, stock: 0 }),
+          index,
+        );
+      });
+      const postInsert = db.prepare(
+        "INSERT INTO articles(slug,payload,visible,position) VALUES (?,?,1,?)",
+      );
+      posts.forEach((post, index) => postInsert.run(post.slug, JSON.stringify(post), index));
+    }
+    db.exec(`
+      CREATE TABLE webmail_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        url TEXT NOT NULL
+      ) STRICT;
+      PRAGMA user_version=2;
+    `);
   });
   return db;
 }

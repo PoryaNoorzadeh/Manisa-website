@@ -59,6 +59,13 @@ export const adminUsers = createServerFn({ method: "GET" }).handler(async () => 
   return { accounts: listAdmins(db, actor), audit: recentAudit(db, actor) };
 });
 
+export const adminWebmail = createServerFn({ method: "GET" }).handler(async () => {
+  const { adminActor } = await import("../server/http-admin");
+  const { readWebmail } = await import("../server/webmail");
+  const { db, actor } = adminActor();
+  return readWebmail(db, actor);
+});
+
 const mutations = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("login"),
@@ -76,6 +83,7 @@ const mutations = z.discriminatedUnion("type", [
     code: otpSchema,
   }),
   z.object({ type: z.literal("product.save"), entry: productInput }),
+  z.object({ type: z.literal("webmail.save"), url: z.string().trim().max(512) }),
   z.object({ type: z.literal("post.save"), entry: postInput }),
   z.object({
     type: z.literal("admin.invite"),
@@ -155,6 +163,11 @@ export const mutateAdmin = createServerFn({ method: "POST" })
           case "post.save": {
             const content = await import("../server/content");
             content.savePost(db, auth.requireAdmin(db, token, "content.publish").id, entry.entry);
+            break;
+          }
+          case "webmail.save": {
+            const { saveWebmail } = await import("../server/webmail");
+            saveWebmail(db, auth.requireAdmin(db, token), entry.url);
             break;
           }
           case "admin.invite":

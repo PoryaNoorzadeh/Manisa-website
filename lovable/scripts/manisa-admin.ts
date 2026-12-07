@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import {
   bootstrapAdmin,
   readAuthKey,
@@ -7,6 +8,7 @@ import {
 import { requireDatabase } from "../src/server/database.ts";
 import { idSchema, releaseIdPart, releaseKind, usernameSchema } from "../src/lib/admin-model.ts";
 import { createUpdateClient, revokeUpdateClient } from "../src/server/updates.ts";
+import { readSmsIrConfig, sendSmsIrCode } from "../src/server/sms-ir.ts";
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -41,9 +43,35 @@ try {
       console.log("Update client revoked.");
       break;
     }
+    case "check-sms": {
+      console.log(
+        "SMS.ir sandbox: " +
+          (readSmsIrConfig("sandbox") ? "configured" : "missing sandbox API key"),
+      );
+      console.log(
+        "SMS.ir live: " +
+          (readSmsIrConfig("live") ? "configured" : "missing or invalid live settings"),
+      );
+      break;
+    }
+    case "test-sms": {
+      if (args.length > 1 || (args[0] !== undefined && args[0] !== "--live")) {
+        throw new Error("Usage: npm run operator -- test-sms [--live]");
+      }
+      const mode = args[0] === "--live" ? "live" : "sandbox";
+      const config = readSmsIrConfig(mode);
+      if (!config) throw new Error(`Configure the SMS.ir ${mode} account first.`);
+      const recipient = process.env["MANISA_SMS_TEST_RECIPIENT"];
+      if (!recipient)
+        throw new Error("Set MANISA_SMS_TEST_RECIPIENT to a number authorized for testing.");
+      const code = String(randomInt(1000000)).padStart(6, "0");
+      const messageId = await sendSmsIrCode(config, recipient, code);
+      console.log(`SMS.ir ${mode} Verify accepted the request. Message ID: ${messageId}`);
+      break;
+    }
     default:
       throw new Error(
-        "Usage: npm run operator -- bootstrap USER | recover-primary USER | create-update-client KIND TARGET VARIANT LABEL | revoke-update-client UUID",
+        "Usage: npm run operator -- bootstrap USER | recover-primary USER | create-update-client KIND TARGET VARIANT LABEL | revoke-update-client UUID | check-sms | test-sms [--live]",
       );
   }
 } catch (error) {

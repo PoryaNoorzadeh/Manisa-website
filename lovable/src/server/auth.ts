@@ -173,7 +173,7 @@ export function requireAdmin(db: DatabaseSync, token: string | undefined, permis
   return admin;
 }
 
-function mustBeSuperAdmin(actor: AdminIdentity) {
+export function requireSuperAdmin(actor: AdminIdentity) {
   if (!actor.superAdmin) throw new InputError("این کار به دسترسی مدیر اصلی نیاز دارد.", 403);
 }
 
@@ -253,7 +253,7 @@ export function inviteAdmin(
   permissions: Permission[],
   now = Date.now(),
 ) {
-  mustBeSuperAdmin(actor);
+  requireSuperAdmin(actor);
   return transaction(db, () => {
     const existing = one<AdminRow>(db, "SELECT * FROM admins WHERE username=?", username);
     if (existing && (existing.password_hash || existing.super === 1)) {
@@ -340,7 +340,7 @@ export async function finishEnrollment(
 }
 
 export function listAdmins(db: DatabaseSync, actor: AdminIdentity): AdminAccount[] {
-  mustBeSuperAdmin(actor);
+  requireSuperAdmin(actor);
   return rows<AdminRow>(db, "SELECT * FROM admins ORDER BY super DESC,username").map((row) => ({
     ...identity(row),
     state: row.state,
@@ -357,7 +357,7 @@ export function updateAdmin(
   state: "active" | "disabled",
   permissions: Permission[],
 ) {
-  mustBeSuperAdmin(actor);
+  requireSuperAdmin(actor);
   transaction(db, () => {
     const account = one<AdminRow>(db, "SELECT * FROM admins WHERE id=?", id);
     if (!account || account.super || (state === "active" && !account.password_hash)) {
@@ -395,7 +395,7 @@ export function resetStaffEnrollment(
   revision: number,
   now = Date.now(),
 ) {
-  mustBeSuperAdmin(actor);
+  requireSuperAdmin(actor);
   return transaction(db, () => {
     const account = one<AdminRow>(db, "SELECT * FROM admins WHERE id=?", id);
     if (!account || account.super || account.revision !== revision) {
@@ -418,7 +418,7 @@ export function recoverPrimaryAdmin(db: DatabaseSync, username: string, now = Da
 }
 
 export function recentAudit(db: DatabaseSync, actor: AdminIdentity) {
-  mustBeSuperAdmin(actor);
+  requireSuperAdmin(actor);
   return rows<{
     id: string;
     actor: string | null;
