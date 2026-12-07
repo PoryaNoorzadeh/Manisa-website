@@ -1,5 +1,9 @@
 name: Deploy UpWeb Production
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-upweb-production.yml'
   workflow_dispatch:
     inputs:
       confirm_publish:
@@ -14,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && inputs.confirm_publish
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.confirm_publish)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -73,15 +77,20 @@ jobs:
           files.sort(key=lambda p: (p.relative_to(root).as_posix() == "index.html", p.suffix == ".html", p.as_posix()))
           for file in files:
               target = quote(file.relative_to(root).as_posix(), safe="/")
-              subprocess.run([
+              result = subprocess.run([
                   "curl", "--silent", "--show-error", "--fail", "--ssl-reqd",
                   "--connect-timeout", "20", "--max-time", "120",
                   "--resolve", f"{host}:21:{ip}",
                   "--user", f"{user}:{password}",
                   "--ftp-create-dirs", "--upload-file", str(file),
                   f"ftp://{host}:21/{target}"
-              ], check=True)
+              ], check=False)
+              if result.returncode:
+                  raise SystemExit(f'FTPS upload failed for {target}, curl exit {result.returncode}')
           print(f"Uploaded {len(files)} files without deleting remote files.")
           PY
       - name: Verify homepage is reachable over HTTPS
-        run: curl --fail --silent --show-error --location --max-time 30 --output /dev/null https://manisa-co.com/
+        run: |
+          curl --fail --silent --show-error --location --max-time 30 --output /tmp/manisa-home.html https://manisa-co.com/
+          cmp site/index.html /tmp/manisa-home.html
+          echo 'Public homepage matches the deployed production build.'
