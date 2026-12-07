@@ -1,0 +1,87 @@
+name: Deploy UpWeb Production
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_publish:
+        description: 'Publish the reviewed main branch to manisa-co.com'
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: upweb-production
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.confirm_publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - name: Build static site for root domain
+        run: npm run build
+        env:
+          PAGES_BASE_PATH: ''
+      - run: test -f out/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-static-site
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-static-site
+          path: site
+      - name: Publish using certificate-verified FTPS
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTPS_HOST: server10.serverha.net
+          FTPS_IP: 89.144.145.214
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+          from urllib.parse import quote
+
+          user = os.environ["FTP_USERNAME"]
+          password = os.environ["FTP_PASSWORD"]
+          host = os.environ["FTPS_HOST"]
+          ip = os.environ["FTPS_IP"]
+          if not user or not password:
+              raise SystemExit("Required FTPS credentials are missing")
+          root = pathlib.Path("site")
+          if not (root / "index.html").is_file():
+              raise SystemExit("Static site artifact is incomplete")
+          files = [p for p in root.rglob("*") if p.is_file() and not p.is_symlink() and not any(part.startswith(".") for part in p.relative_to(root).parts)]
+          # Upload assets before HTML and the home page last. Never delete
+          # files from hosting or replace hidden server configuration.
+          files.sort(key=lambda p: (p.relative_to(root).as_posix() == "index.html", p.suffix == ".html", p.as_posix()))
+          for file in files:
+              target = quote(file.relative_to(root).as_posix(), safe="/")
+              subprocess.run([
+                  "curl", "--silent", "--show-error", "--fail", "--ssl-reqd",
+                  "--connect-timeout", "20", "--max-time", "120",
+                  "--resolve", f"{host}:21:{ip}",
+                  "--user", f"{user}:{password}",
+                  "--ftp-create-dirs", "--upload-file", str(file),
+                  f"ftp://{host}:21/{target}"
+              ], check=True)
+          print(f"Uploaded {len(files)} files without deleting remote files.")
+          PY
+      - name: Verify homepage is reachable over HTTPS
+        run: curl --fail --silent --show-error --location --max-time 30 --output /dev/null https://manisa-co.com/
