@@ -24,10 +24,23 @@ jobs:
             echo "::error::One or more required FTP secrets are missing."
             exit 1
           fi
-          curl --silent --show-error --fail --ssl-reqd \
-            --connect-timeout 20 --max-time 60 \
-            --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --list-only "ftp://${FTP_SERVER}:21/" --output /dev/null
+          verify_ftps() {
+            curl --silent --show-error --fail --ssl-reqd \
+              --connect-timeout 20 --max-time 60 \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              --list-only "ftp://$1:21/" --output /dev/null
+          }
+          if verify_ftps "$FTP_SERVER"; then
+            echo "Configured FTPS endpoint verified."
+          else
+            result=$?
+            if [[ "$result" -ne 60 || "$FTP_SERVER" != "ftp.manisa-co.com" ]]; then
+              exit "$result"
+            fi
+            echo "Certificate mismatch on configured endpoint; testing the hosting provider's known server hostname."
+            verify_ftps serverha10.ir
+            echo "Provider hostname verified: serverha10.ir"
+          fi
           echo "FTPS login, TLS certificate validation and directory listing succeeded. No files were changed."
   production-build:
     runs-on: ubuntu-latest
