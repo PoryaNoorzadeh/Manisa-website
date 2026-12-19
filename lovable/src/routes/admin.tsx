@@ -22,7 +22,7 @@ function AdminShell() {
     <div className="min-h-screen bg-background lg:pr-64">
       <aside className="bg-sidebar p-5 text-sidebar-foreground lg:fixed lg:inset-y-0 lg:right-0 lg:w-64">
         <Link to="/" className="inline-flex">
-          <Logo light />
+          <Logo />
         </Link>
         <nav className="mt-5 flex flex-wrap gap-2 lg:flex-col" aria-label="ناوبری مدیریت">
           {adminSections

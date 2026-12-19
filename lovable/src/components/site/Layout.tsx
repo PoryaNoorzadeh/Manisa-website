@@ -96,7 +96,7 @@ export function Footer() {
     <footer className="storefront-dark mt-16 md:mt-24">
       <div className="storefront-shell grid gap-8 py-12 md:grid-cols-3 md:py-16">
         <div>
-          <Logo light />
+          <Logo />
           <p className="mt-4 max-w-sm leading-8 text-primary-foreground/75">
             مانیسا، طراحی تجهیزات و نرم‌افزار برای کنترل ساده‌تر خانه.
           </p>
