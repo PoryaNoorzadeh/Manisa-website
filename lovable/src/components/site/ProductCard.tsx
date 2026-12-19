@@ -1,29 +1,31 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowUpLeft } from "lucide-react";
 import type { Product } from "@/lib/data";
 
-export function ProductCard({ p }: { p: Product }) {
+export function ProductCard({ p, heading: Heading = "h2" }: { p: Product; heading?: "h2" | "h3" }) {
   return (
-    <article className="group rounded-[2rem] border border-border/60 bg-card p-3 transition hover:shadow-soft">
-      <Link to="/products/$slug" params={{ slug: p.slug }} className="block rounded-[1.5rem]">
-        <div className="overflow-hidden rounded-[1.5rem] bg-muted">
+    <article className="storefront-card group">
+      <Link to="/products/$slug" params={{ slug: p.slug }}>
+        <div className="relative overflow-hidden bg-muted">
           <img
             src={p.image}
             alt=""
             loading="lazy"
-            className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105"
+            className="aspect-[1.2] w-full object-cover transition duration-500 group-hover:scale-[1.04]"
           />
-        </div>
-        <div className="p-3">
-          <span className="text-xs font-bold text-accent">{p.category}</span>
-          <h3 className="mt-1 text-lg font-extrabold">{p.name}</h3>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{p.short}</p>
           <span
             aria-hidden="true"
-            className="mt-4 flex items-center gap-2 text-sm font-bold text-accent"
+            className="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-white/95 text-store-accent transition group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 sm:end-3 sm:bottom-3 sm:size-10"
           >
-            جزئیات محصول <ArrowLeft className="size-4" />
+            <ArrowUpLeft className="size-4 sm:size-5" />
           </span>
+        </div>
+        <div className="p-3 sm:p-5">
+          <p className="text-xs font-bold text-store-accent">{p.category}</p>
+          <Heading className="mt-1 text-sm leading-6 font-extrabold sm:text-lg sm:leading-7">
+            {p.name}
+          </Heading>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground sm:text-sm">{p.short}</p>
         </div>
       </Link>
     </article>

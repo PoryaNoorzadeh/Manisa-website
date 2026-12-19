@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
-import { Page, PageHero } from "@/components/site/Layout";
+import { Page } from "@/components/site/Layout";
 import { ProductCard } from "@/components/site/ProductCard";
 import { filterProducts } from "@/lib/catalog";
 import { getPublicProducts } from "@/lib/public-content";
 
 type CatalogSearch = { q?: string; category?: string };
+const formatCount = new Intl.NumberFormat("fa-IR");
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (search): CatalogSearch => {
@@ -36,58 +37,67 @@ function Products() {
 
   return (
     <Page>
-      <PageHero
-        title="محصولات مانیسا"
-        text="کاتالوگ کلیدها، هاب‌ها و تجهیزات خانهٔ هوشمند مانیسا."
-      />
-      <section className="mx-auto max-w-7xl px-6" aria-label="کاتالوگ محصولات">
-        <label className="flex max-w-lg flex-col gap-2 font-bold">
-          جست‌وجوی محصولات
-          <span className="flex min-h-12 items-center gap-3 rounded-2xl border border-input bg-card px-4 focus-within:ring-2 focus-within:ring-ring">
-            <Search aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-            <input
-              type="search"
-              value={q}
-              maxLength={100}
-              placeholder="مثلاً کلید ۳ پل"
-              onChange={(event) => {
-                const value = event.currentTarget.value;
-                void navigate({
-                  search: { ...(value && { q: value }), ...(category && { category }) },
-                  replace: true,
-                });
-              }}
-              className="min-w-0 flex-1 bg-transparent py-2 font-normal outline-none"
-            />
-          </span>
-        </label>
-        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="دسته‌بندی محصولات">
-          {[undefined, ...categories].map((value) => (
-            <button
-              key={value ?? "all"}
-              type="button"
-              aria-pressed={value === category}
-              onClick={() =>
-                void navigate({ search: { ...(q && { q }), ...(value && { category: value }) } })
-              }
-              className={`rounded-full px-5 py-2.5 text-sm font-bold transition ${value === category ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground"}`}
-            >
-              {value ?? "همه"}
-            </button>
-          ))}
+      <section className="storefront-shell pt-4 sm:pt-7" aria-labelledby="catalog-title">
+        <div className="storefront-catalog-intro storefront-dark px-6 py-8 sm:px-10 sm:py-12">
+          <h1 id="catalog-title" className="text-4xl font-black md:text-6xl">محصولات مانیسا</h1>
+          <p className="mt-3 max-w-lg leading-8 text-white/75 md:text-lg">
+            کاتالوگ کلیدها، هاب‌ها و تجهیزات خانهٔ هوشمند مانیسا.
+          </p>
         </div>
-        {list.length ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {list.map((p) => (
-              <ProductCard key={p.slug} p={p} />
+      </section>
+      <section className="storefront-shell pt-6 sm:pt-8" aria-label="کاتالوگ محصولات">
+        <div className="flex flex-col gap-x-6 gap-y-3 border-b border-store-line pb-5 lg:flex-row lg:items-end lg:justify-between">
+          <label className="flex w-full max-w-md flex-col gap-2 text-sm font-bold">
+            جست‌وجوی محصولات
+            <span className="flex min-h-12 items-center gap-3 rounded-xl border border-store-line bg-card px-4 focus-within:ring-2 focus-within:ring-store-accent">
+              <Search aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+              <input
+                type="search"
+                value={q}
+                maxLength={100}
+                placeholder="مثلاً کلید ۳ پل"
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  void navigate({
+                    search: { ...(value && { q: value }), ...(category && { category }) },
+                    replace: true,
+                  });
+                }}
+                className="min-w-0 flex-1 bg-transparent py-2 font-normal outline-none"
+              />
+            </span>
+          </label>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="دسته‌بندی محصولات">
+            {[undefined, ...categories].map((value) => (
+              <button
+                key={value ?? "all"}
+                type="button"
+                aria-pressed={value === category}
+                onClick={() =>
+                  void navigate({ search: { ...(q && { q }), ...(value && { category: value }) } })
+                }
+                className="min-h-11 rounded-xl border border-store-line bg-card px-3 text-sm font-bold text-muted-foreground transition hover:border-store-accent hover:text-store-accent aria-pressed:border-store-accent aria-pressed:bg-store-accent aria-pressed:text-white sm:px-4"
+              >
+                {value ?? "همه"}
+              </button>
             ))}
           </div>
+        </div>
+        {list.length ? (
+          <>
+            <p role="status" className="my-4 text-sm font-medium text-muted-foreground">
+              {formatCount.format(list.length)} محصول
+            </p>
+            <div className="storefront-product-grid">
+              {list.map((p) => <ProductCard key={p.slug} p={p} />)}
+            </div>
+          </>
         ) : (
-          <div className="mt-8 rounded-3xl border border-border bg-card p-8">
+          <div className="mt-5 rounded-2xl border border-store-line bg-card p-6">
             <p role="status">محصولی با این جست‌وجو پیدا نشد.</p>
             <button
               type="button"
-              className="mt-3 font-bold text-accent"
+              className="storefront-text-link mt-2 text-store-accent"
               onClick={() => void navigate({ search: {} })}
             >
               پاک کردن جست‌وجو و دسته‌بندی

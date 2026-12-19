@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowUpLeft, Menu, X } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { Logo } from "./Logo";
 
 const nav = [
@@ -13,48 +13,66 @@ const nav = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   return (
-    <header className="sticky top-0 z-50 px-4 pt-4">
-      <div className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-border/60 bg-card/95 px-5 py-3 shadow-soft backdrop-blur-xl">
-        <Link to="/" aria-label="مانیسا، صفحهٔ خانه" onClick={() => setOpen(false)}>
+    <header
+      className="sticky top-0 z-50 border-b border-store-line bg-background/95 backdrop-blur-xl"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          setOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+    >
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-2 focus:z-10 focus:rounded-xl focus:bg-primary focus:p-3 focus:text-primary-foreground"
+      >
+        رفتن به محتوای اصلی
+      </a>
+      <div className="storefront-shell flex min-h-17 items-center justify-between gap-4 md:min-h-19">
+        <Link to="/" aria-label="مانیسا، صفحهٔ خانه" className="rounded-md" onClick={() => setOpen(false)}>
           <Logo />
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="ناوبری اصلی">
-          {nav.map(({ to, label }) => (
+          {nav.filter(({ to }) => to !== "/contact").map(({ to, label }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: to === "/", includeSearch: false }}
-              className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
-              activeProps={{ className: "bg-secondary !text-secondary-foreground" }}
+              className="inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold text-muted-foreground transition hover:text-store-accent"
+              activeProps={{ className: "bg-store-accent/8 !text-store-accent" }}
             >
               {label}
             </Link>
           ))}
         </nav>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:start-8 focus:top-20 focus:rounded-xl focus:bg-primary focus:p-3 focus:text-primary-foreground"
+        <Link
+          to="/contact"
+          activeOptions={{ includeSearch: false }}
+          className="hidden min-h-11 items-center gap-2 rounded-xl border border-store-line px-4 text-sm font-bold text-store-accent transition hover:border-store-accent md:inline-flex"
+          activeProps={{ className: "bg-store-accent/8" }}
         >
-          رفتن به محتوای اصلی
-        </a>
+          تماس با ما <ArrowUpLeft aria-hidden="true" className="size-4" />
+        </Link>
         <button
+          ref={menuButton}
           type="button"
-          className="grid size-11 place-items-center rounded-full bg-muted md:hidden"
+          className="grid size-11 place-items-center rounded-xl border border-store-line bg-card text-store-accent md:hidden"
           onClick={() => setOpen((value) => !value)}
           aria-label="منوی سایت"
           aria-expanded={open}
           aria-controls="mobile-site-nav"
         >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          {open ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
         </button>
       </div>
       <nav
         id="mobile-site-nav"
         aria-label="ناوبری اصلی"
         hidden={!open}
-        className="mx-auto mt-2 max-w-7xl rounded-3xl border border-border bg-card p-3 shadow-soft md:hidden"
+        className="mx-4 mb-3 rounded-xl border border-store-line bg-card p-2 shadow-soft md:hidden"
       >
         {nav.map(({ to, label }) => (
           <Link
@@ -62,8 +80,8 @@ export function Header() {
             to={to}
             activeOptions={{ exact: to === "/", includeSearch: false }}
             onClick={() => setOpen(false)}
-            className="block rounded-2xl px-4 py-3 font-medium hover:bg-muted"
-            activeProps={{ className: "bg-secondary text-secondary-foreground" }}
+            className="block rounded-lg px-4 py-3 font-medium hover:bg-muted"
+            activeProps={{ className: "bg-store-accent/8 text-store-accent" }}
           >
             {label}
           </Link>
@@ -75,8 +93,8 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-24 bg-night text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-3">
+    <footer className="storefront-dark mt-16 md:mt-24">
+      <div className="storefront-shell grid gap-8 py-12 md:grid-cols-3 md:py-16">
         <div>
           <Logo light />
           <p className="mt-4 max-w-sm leading-8 text-primary-foreground/75">

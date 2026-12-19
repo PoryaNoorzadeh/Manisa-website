@@ -9,6 +9,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "@fontsource-variable/vazirmatn";
+@import "./components/site/storefront.css";
 
 @custom-variant dark (&:is(.dark *));
 

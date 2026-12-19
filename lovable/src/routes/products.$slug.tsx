@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lightbulb } from "lucide-react";
 import { Page } from "@/components/site/Layout";
 import { getPublicProducts } from "@/lib/public-content";
 
@@ -24,46 +24,59 @@ function Detail() {
 
   return (
     <Page>
-      <section className="mx-auto max-w-7xl px-6 pt-12">
+      <section className="storefront-shell pt-5 sm:pt-8">
         <Link
           to="/products"
           search={{ category: product.category }}
-          className="inline-flex items-center gap-2 text-sm font-bold text-accent"
+          className="storefront-text-link text-store-accent"
         >
-          <ArrowRight className="size-4" /> {product.category}
+          <ArrowRight aria-hidden="true" className="size-4" /> {product.category}
         </Link>
-        <div className="mt-6 grid gap-8 md:grid-cols-2">
-          <figure className="self-start overflow-hidden rounded-[2.5rem] bg-card p-4">
+        <div className="mt-4 grid gap-5 md:grid-cols-[0.94fr_1.06fr] md:gap-x-10 md:gap-y-4 lg:gap-x-16">
+          <div className="min-w-0 md:pt-7">
+            <h1 className="text-section font-black leading-snug break-words">{product.name}</h1>
+            <p className="mt-3 text-base leading-8 text-muted-foreground md:text-lg md:leading-9">
+              {product.description}
+            </p>
+          </div>
+          <figure className="storefront-detail-image self-start md:col-start-2 md:row-span-2 md:row-start-1">
             <img
               src={product.image}
               alt={`تصویر مفهومی ${product.name}`}
-              className="aspect-square w-full rounded-[2rem] object-cover"
+              fetchPriority="high"
+              className="aspect-[1.13] w-full object-cover"
             />
-            <figcaption className="px-3 pt-3 text-sm text-muted-foreground">
+            <figcaption className="px-4 py-3 text-xs text-muted-foreground sm:text-sm">
               تصویر مفهومی محصول
             </figcaption>
           </figure>
-          <div className="py-4">
-            <h1 className="text-4xl font-black md:text-5xl">{product.name}</h1>
-            <p className="mt-5 text-lg leading-9 text-muted-foreground">{product.description}</p>
-            <h2 className="mt-8 text-xl font-black">ویژگی‌های طراحی</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="border-t border-store-line py-5">
+            <h2 className="text-xl font-black">ویژگی‌های طراحی</h2>
+            <ul className="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
               {product.features.map((feature) => (
                 <li
                   key={feature}
-                  className="flex items-center gap-2 rounded-2xl bg-card p-3 font-medium"
+                  className="flex items-start gap-2 py-2 text-sm leading-6 font-medium"
                 >
-                  <Check aria-hidden="true" className="size-4 shrink-0 text-accent" /> {feature}
+                  <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-store-accent" /> {feature}
                 </li>
               ))}
             </ul>
-            <Link
-              to="/contact"
-              search={{ product: product.slug }}
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-2xl bg-primary px-6 font-bold text-primary-foreground transition hover:bg-accent"
-            >
-              مشاوره دربارهٔ این محصول
-            </Link>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link
+                to="/contact"
+                search={{ product: product.slug }}
+                className="storefront-action"
+              >
+                مشاوره دربارهٔ این محصول <ArrowLeft aria-hidden="true" className="size-4" />
+              </Link>
+              {product.slug === "smart-switch-9" && (
+                <Link to="/" hash="lighting-demo" className="storefront-text-link text-store-accent">
+                  <Lightbulb aria-hidden="true" className="size-4" />
+                  تجربهٔ نور
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </section>
