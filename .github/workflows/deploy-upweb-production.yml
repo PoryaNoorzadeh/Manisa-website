@@ -21,17 +21,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: npm install
-      - name: Build static site for root domain
-        run: npm run build
-        env:
-          PAGES_BASE_PATH: ''
-      - run: test -f out/index.html
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: lovable/package-lock.json
+      - name: Build the public storefront
+        working-directory: lovable
+        run: |
+          npm ci
+          npm run build:public
+          test -f .output/public/index.html
+          test -f .output/public/products/index.html
+          test -f .output/public/images/manisa-ribbon.png
+          test ! -e .output/public/admin
+          test ! -e .output/public/api
       - uses: actions/upload-artifact@v4
         with:
           name: production-static-site
-          path: out/
+          path: lovable/.output/public/
           if-no-files-found: error
           retention-days: 7
   publish:
@@ -85,8 +91,15 @@ jobs:
                   raise SystemExit(f'FTPS upload failed for {target}, curl exit {result.returncode}')
           print(f"Uploaded {len(files)} files without deleting remote files.")
           PY
-      - name: Verify homepage is reachable over HTTPS
+      - name: Verify the deployed storefront over HTTPS
         run: |
-          curl --fail --silent --show-error --location --max-time 30 --output /tmp/manisa-home.html https://manisa-co.com/
-          cmp site/index.html /tmp/manisa-home.html
-          echo 'Public homepage matches the deployed production build.'
+          set -euo pipefail
+          for path in / /products/ /products/smart-switch-9/ /blog/; do
+            curl --fail --silent --show-error --location --retry 3 --max-time 30 \
+              --output /tmp/manisa-live.html "https://manisa-co.com${path}?release=${GITHUB_RUN_ID}"
+            cmp "site${path}index.html" /tmp/manisa-live.html
+            echo "Verified ${path}"
+          done
+          curl --fail --silent --show-error --location --retry 3 --max-time 30 \
+            --output /tmp/manisa-ribbon.png "https://manisa-co.com/images/manisa-ribbon.png?release=${GITHUB_RUN_ID}"
+          cmp site/images/manisa-ribbon.png /tmp/manisa-ribbon.png

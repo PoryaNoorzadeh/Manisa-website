@@ -27,11 +27,11 @@ jobs:
           import pathlib, re, sys
           name = sys.argv[1]
           body = pathlib.Path("/tmp/" + name + ".html").read_text()
-          if "Index of /" in body or "_next/static/" not in body or "مانیسا" not in body:
+          assets = sorted(set(re.findall(r'(?:src|href)="(/(?:assets|_next/static)/[^"]+)"', body)))
+          if "Index of /" in body or not assets or "مانیسا" not in body:
               raise SystemExit(name + ": unexpected homepage content")
-          print(name + ": Manisa HTML and Next.js assets present")
+          print(name + ": Manisa HTML and assets present")
           if name == "root":
-              assets = sorted(set(re.findall(r'(?:src|href)="(/_next/static/[^"]+)"', body)))
               pathlib.Path("/tmp/assets.txt").write_text("\n".join(assets) + "\n")
           PY
           done
@@ -39,4 +39,4 @@ jobs:
             test -n "$asset" || continue
             curl --fail --silent --show-error --max-time 15 --output /dev/null "https://manisa-co.com$asset"
           done < /tmp/assets.txt
-          echo "All referenced Next.js static assets are reachable."
+          echo "All referenced static assets are reachable."
