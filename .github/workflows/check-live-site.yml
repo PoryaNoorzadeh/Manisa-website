@@ -1,0 +1,42 @@
+name: Check live Manisa website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-live-site.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public homepage and fresh URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          for variant in root fresh index; do
+            case "$variant" in
+              root) url="https://manisa-co.com/" ;;
+              fresh) url="https://manisa-co.com/?check=${GITHUB_RUN_ID}" ;;
+              index) url="https://manisa-co.com/index.html" ;;
+            esac
+            curl --fail --silent --show-error --location --max-time 25 -H 'Cache-Control: no-cache' -o "/tmp/$variant.html" -w "$variant HTTP %{http_code}, peer %{remote_ip}\n" "$url"
+            python3 - "$variant" <<'PY'
+          import pathlib, re, sys
+          name = sys.argv[1]
+          body = pathlib.Path("/tmp/" + name + ".html").read_text()
+          if "Index of /" in body or "_next/static/" not in body or "مانیسا" not in body:
+              raise SystemExit(name + ": unexpected homepage content")
+          print(name + ": Manisa HTML and Next.js assets present")
+          if name == "root":
+              assets = sorted(set(re.findall(r'(?:src|href)="(/_next/static/[^"]+)"', body)))
+              pathlib.Path("/tmp/assets.txt").write_text("\n".join(assets) + "\n")
+          PY
+          done
+          while IFS= read -r asset; do
+            test -n "$asset" || continue
+            curl --fail --silent --show-error --max-time 15 --output /dev/null "https://manisa-co.com$asset"
+          done < /tmp/assets.txt
+          echo "All referenced Next.js static assets are reachable."
