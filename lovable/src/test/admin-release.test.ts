@@ -1,3 +1,7 @@
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { Route as checkRoute } from "@/routes/api.updates.check";
+import { Route as artifactRoute } from "@/routes/api.updates.artifacts.$id";
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -244,17 +248,69 @@ describe("signed release delivery", () => {
       await changeRelease(db, approve, id, 3, "rollout", 100);
       expect((await serveUpdate(check(other.token))).status).toBe(204);
       expect((await serveUpdate(check(client.token, draft.build))).status).toBe(204);
-      const descriptor = await (await serveUpdate(check(client.token))).json();
-      expect(descriptor.manifest).toEqual(manifest);
-      expect(descriptor.signature).toBe(signature);
-      const download = new Request(descriptor.download, {
-        headers: { authorization: "Bearer " + client.token },
+      // Exercise the file routes over loopback, simulating TLS termination at ingress.
+      const server = createServer(async (req, res) => {
+        try {
+          const url = new URL(req.url!, "https://update.example.test");
+          const request = new Request(url, {
+            headers: { authorization: req.headers.authorization ?? "" },
+          });
+          const params = { id: url.pathname.split("/").pop()! };
+          const route = url.pathname === "/api/updates/check" ? checkRoute : artifactRoute;
+          const handlers = route.options.server!.handlers!;
+          if (typeof handlers === "function") throw Error("Expected GET handler");
+          const get = handlers.GET as unknown as (ctx: {
+            request: Request;
+            params: typeof params;
+          }) => Promise<Response>;
+          const result = await get({ request, params });
+          res.writeHead(result.status, Object.fromEntries(result.headers));
+          res.end(Buffer.from(await result.arrayBuffer()));
+        } catch {
+          res.writeHead(500).end();
+        }
       });
-      const response = await serveUpdate(download, id);
-      expect(response.status).toBe(200);
-      expect(await response.text()).toBe(artifact);
-      await changeRelease(db, approve, id, 4, "pause", 100);
-      expect((await serveUpdate(download, id)).status).toBe(404);
+      server.listen(0, "127.0.0.1");
+      await once(server, "listening");
+      const address = server.address();
+      if (!address || typeof address === "string") throw Error("No port");
+      const local = (request: Request) => {
+        const url = new URL(request.url);
+        return fetch("http://127.0.0.1:" + address.port + url.pathname + url.search, {
+          headers: request.headers,
+          redirect: "error",
+        });
+      };
+      let download: Request;
+      try {
+        expect((await local(check(other.token))).status).toBe(204);
+        expect((await local(check(client.token, draft.build))).status).toBe(204);
+        const wrong = createUpdateClient(db, { ...draft, target: "other" }, "wrong model");
+        expect((await local(check(wrong.token))).status).toBe(204);
+        expect((await local(check(client.token, -1))).status).toBe(400);
+        expect((await local(check("invalid"))).status).toBe(401);
+        const replace = db.prepare("UPDATE releases SET signature=? WHERE id=?");
+        replace.run(Buffer.alloc(64).toString("base64"), id);
+        expect((await local(check(client.token))).status).toBe(204);
+        replace.run(signature, id);
+        const descriptor = await (await local(check(client.token))).json();
+        expect(descriptor.manifest).toEqual(manifest);
+        expect(descriptor.signature).toBe(signature);
+        download = new Request(descriptor.download, {
+          headers: { authorization: "Bearer " + client.token },
+        });
+        expect((await local(new Request(descriptor.download))).status).toBe(401);
+        const response = await local(download);
+        expect(response.status).toBe(200);
+        expect(await response.text()).toBe(artifact);
+        await changeRelease(db, approve, id, 4, "pause", 100);
+        expect((await local(download)).status).toBe(404);
+        expect((await local(check(client.token))).status).toBe(204);
+      } finally {
+        server.close();
+        await once(server, "close");
+      }
+      await expect(local(check(client.token))).rejects.toThrow();
       await changeRelease(db, approve, id, 5, "publish", 100);
       await changeRelease(db, approve, id, 6, "revoke", 100);
       expect((await serveUpdate(download, id)).status).toBe(404);

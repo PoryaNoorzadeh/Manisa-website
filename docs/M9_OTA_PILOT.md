@@ -38,3 +38,25 @@ Capture the device's software version before and after the update, restart it, a
 
 - [Matter Provider and image list documentation, v1.5.1.0](https://github.com/project-chip/connectedhomeip/blob/v1.5.1.0/examples/ota-provider-app/linux/README.md)
 - [Matter Requestor documentation, v1.5.1.0](https://github.com/project-chip/connectedhomeip/blob/v1.5.1.0/examples/ota-requestor-app/linux/README.md)
+
+## Switch lab boundary
+
+From `lovable/`, run `npm test -- src/test/admin-release.test.ts` with Node >=22.18.
+The GET tests use loopback, a temporary database, ephemeral credentials and plain text.
+Never stage this fixture on a provider. The test models TLS termination and does not
+test DNS, certificates or a production proxy.
+
+Reserve `https://updates.manisa-co.com` for the update origin. Before deployment confirm
+the hosting plan can run one persistent Node process with node:sqlite, a private
+writable data directory outside the web root that survives redeploys, backups,
+a separate subdomain with TLS and forwarding of Host and Authorization. Expose only
+the two update GET routes there. Keep administration on a private origin.
+Leave the static website unchanged.
+
+Future push is disabled. Require explicit revocable opt-in tied to one allowlisted
+lab installation and one enrolled switch. On approved rollout, recheck eligibility
+and consent, deduplicate per installation, switch and build, and send only a refresh
+hint to that installation. Never include a credential, URL or image. Cancel pending
+hints on pause, revocation or opt-out. Recheck live Matter identity, installed build
+and signed HTTPS offer in the foreground before showing a prompt. Require manual
+confirmation and revalidation again before announcing a supervised provider.
